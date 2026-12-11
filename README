@@ -11,6 +11,11 @@ It is based on the GNU MPFR floating-point library (http://www.mpfr.org/),
 which is itself based on the GNU MP library (http://gmplib.org/).
 
 
+Maintainer source regeneration requires Autoconf 2.69 or later, Automake
+1.13 or later, and GNU Libtool.  Run autoreconf -fi from the source tree.
+Release tarballs with generated configure scripts do not require these tools.
+
+
                         Installing GNU MPC
                         ==================
 

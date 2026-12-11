@@ -25,14 +25,14 @@ AC_CONFIG_SRCDIR([src/mpc-impl.h.in])
 AC_CONFIG_AUX_DIR([build-aux])
 AC_CONFIG_HEADERS([config.h])
 
-AM_INIT_AUTOMAKE
+AM_INIT_AUTOMAKE([1.13])
 AM_MAINTAINER_MODE
 
 USER_CC=$CC
 USER_CFLAGS=$CFLAGS
 
 AC_CANONICAL_HOST
-AC_CONFIG_MACRO_DIR([m4])
+AC_CONFIG_MACRO_DIRS([m4])
 
 
 # Extra arguments to configure
@@ -109,11 +109,11 @@ fi
 AC_PROG_CC
 AC_LANG(C)
 
-# automake 1.12 seems to require this, but automake 1.11 doesn't recognize it
-m4_ifdef([AM_PROG_AR], [AM_PROG_AR])
+# Require the portable archive interface before Libtool initializes it.
+AM_PROG_AR
 
 # Set up LibTool
-LT_INIT(win32-dll)
+LT_INIT([win32-dll])
 
 # Check GMP Header
 AC_MSG_CHECKING(for gmp.h)
