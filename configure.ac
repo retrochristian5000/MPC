@@ -204,16 +204,16 @@ error
 
 # Check for logging feature
 AS_IF([test "x$enable_logging" = "xyes"],
-       [AC_CHECK_HEADERS([dlfcn.h])
-        AC_CHECK_LIB([dl],[dlsym],
-           [
-            AC_DEFINE(HAVE_LIBDL, 1, [Library dl present])
-            LIBS="-ldl $LIBS"
-            AC_TYPE_INTPTR_T
-            AC_LIBOBJ([logging])
-            AC_SUBST([MPC_LOG_H],[src/mpc-log.h])
-           ],
-           [AC_MSG_ERROR([Library dl not found, logging impossible])])
+       [AC_CHECK_HEADERS([dlfcn.h], [],
+          [AC_MSG_ERROR([dlfcn.h not found, logging impossible])])
+        # Some hosts provide dlsym without a separate libdl.
+        AC_SEARCH_LIBS([dlsym], [dl], [],
+          [AC_MSG_ERROR([dlsym not found, logging impossible])])
+        AS_IF([test "x$ac_cv_search_dlsym" = x-ldl],
+          [AC_DEFINE([HAVE_LIBDL], [1], [Library dl present])])
+        AC_TYPE_INTPTR_T
+        AC_LIBOBJ([logging])
+        AC_SUBST([MPC_LOG_H],[src/mpc-log.h])
        ]
      )
 
