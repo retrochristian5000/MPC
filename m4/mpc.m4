@@ -86,21 +86,32 @@ AC_DEFUN([MPC_GMP_CC_CFLAGS], [
    AC_MSG_CHECKING(for CC and CFLAGS in gmp.h)
    GMP_CC=
    GMP_CFLAGS=
-   # AC_PROG_CPP triggers the search for a C compiler; use hack instead
+   # Probe both GMP values before AC_PROG_CC, using one successful CPP run.
    for cpp in "$CPP" cpp "gcc -E" /lib/cpp "cc -E" "c99 -E"
    do
-      echo foo > conftest.c
-      if $cpp $CPPFLAGS conftest.c > /dev/null 2> /dev/null ; then
-         # Get CC
-         echo "#include \"gmp.h\"" >  conftest.c
-         echo "MPFR_OPTION __GMP_CC"           >> conftest.c
-         GMP_CC=`$cpp $CPPFLAGS conftest.c 2> /dev/null | $EGREP MPFR_OPTION | $SED -e 's/MPFR_OPTION //g;s/ *" *//g'`
-         # Get CFLAGS
-         echo "#include \"gmp.h\"" >  conftest.c
-         echo "MPFR_OPTION __GMP_CFLAGS"           >> conftest.c
-         GMP_CFLAGS=`$cpp $CPPFLAGS conftest.c 2> /dev/null | $EGREP MPFR_OPTION | $SED -e 's/MPFR_OPTION //g;s/ *" *//g'`
-         break
-      fi
+      test -n "$cpp" || continue
+      echo '#include "gmp.h"' > conftest.c
+      echo 'WHP_GMP_CC __GMP_CC' >> conftest.c
+      echo 'WHP_GMP_CFLAGS __GMP_CFLAGS' >> conftest.c
+      $cpp $CPPFLAGS conftest.c > conftest.txt 2>/dev/null || continue
+      $EGREP -q '^WHP_GMP_CC ' conftest.txt || continue
+      $EGREP -q '^WHP_GMP_CFLAGS ' conftest.txt || continue
+      candidate_cc=$($SED -n '/^WHP_GMP_CC /{
+         s/^WHP_GMP_CC *//
+         s/ *" *//g
+         p
+      }' conftest.txt) || continue
+      candidate_cflags=$($SED -n '/^WHP_GMP_CFLAGS /{
+         s/^WHP_GMP_CFLAGS *//
+         s/ *" *//g
+         p
+      }' conftest.txt) || continue
+      test -n "$candidate_cc" &&
+         test "x$candidate_cc" != x__GMP_CC &&
+         test "x$candidate_cflags" != x__GMP_CFLAGS || continue
+      GMP_CC=$candidate_cc
+      GMP_CFLAGS=$candidate_cflags
+      break
    done
 
    if test -z "$GMP_CC$GMP_CFLAGS" ; then
@@ -119,7 +130,7 @@ AC_DEFUN([MPC_GMP_CC_CFLAGS], [
       fi
    fi
 
-   rm -f conftest*
+   rm -f conftest.c conftest.txt conftest conftest.exe conftest.o conftest.obj
 ])
 
 
