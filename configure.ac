@@ -79,7 +79,7 @@ AC_ARG_ENABLE([logging],
                              [enable logging of function calls to stderr (default = no)])],
              [case $enableval in
                  yes) AS_IF([test "x$enable_shared" = "xno"],
-                            AC_MSG_ERROR([Logging works only with shared libraries; do not mix --enable-logging and --disable-shared])) ;;
+                            [AC_MSG_ERROR([Logging works only with shared libraries; do not mix --enable-logging and --disable-shared])]) ;;
                  no)  ;;
                  *)   AC_MSG_ERROR([Bad value for --enable-logging: Use yes or no]) ;;
               esac
@@ -234,7 +234,7 @@ AC_DEFINE_UNQUOTED([MPC_GCC_VERSION], ["$GCC_VERSION"], [Version of gcc])
 MPC_GITVERSION
 
 # If the environment variable MPC_DEBUG is non-empty, add compiler flags.
-if test $MPC_DEBUG ; then
+if test -n "$MPC_DEBUG"; then
    CFLAGS="$CFLAGS -Werror"
 fi
 
