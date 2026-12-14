@@ -32,27 +32,20 @@ AC_DEFUN([MPC_COMPLEX_H], [
    AC_CHECK_HEADER(
       [complex.h],
       [
-         m4_define(
-            [MPC_CONFTEST],
-            [
-               AC_LANG_PROGRAM(
-                  [[#include <complex.h>]],
-                  [[
+         AC_SEARCH_LIBS([creal], [m])
+#           needed on Solaris
+         AC_MSG_CHECKING([whether creal, cimag and I can be used])
+         AC_LINK_IFELSE(
+            [AC_LANG_PROGRAM(
+               [[#include <complex.h>]],
+               [[
 #ifdef _MSC_VER
    _Dcomplex x = 1.0 + 2.0 * I; return (creal (x) + cimag (x));
 #else
    complex double x = 1.0 + 2.0 * I; return (creal (x) + cimag (x));
 #endif
-                  ]]
-               )
-            ]
-         )
-
-         AC_SEARCH_LIBS([creal], [m])
-#           needed on Solaris
-         AC_MSG_CHECKING([whether creal, cimag and I can be used])
-         AC_LINK_IFELSE(
-            [MPC_CONFTEST],
+               ]]
+            )],
             [
                AC_MSG_RESULT([yes])
                AC_SUBST([MPC_HAVE_COMPLEX_H], [1])
@@ -196,13 +189,18 @@ error
 # into GITVERSION
 #
 AC_DEFUN([MPC_GITVERSION], [
-   if echo $VERSION | grep -c dev >/dev/null 2>&1 ; then
-      AC_CHECK_PROG([HASGIT], [git], [yes], [no])
-      AS_IF([test "x$HASGIT" = "xyes"], [
-         AC_MSG_CHECKING([for current git version])
-         GITVERSION=esyscmd([git rev-parse --short HEAD])
-         AC_SUBST([GITVERSION])
-         AC_MSG_RESULT([$GITVERSION])
+   AC_SUBST([GITVERSION], [])
+   AS_CASE([$VERSION], [*dev*], [
+      dnl Do not let Git discover an enclosing repository for an export.
+      AS_IF([test -d "$srcdir/.git" || test -f "$srcdir/.git"], [
+         AC_PATH_PROG([GIT], [git])
+         AS_IF([test -n "$GIT"], [
+            AC_MSG_CHECKING([for current git version])
+            AS_IF([GITVERSION=$("$GIT" -C "$srcdir" rev-parse --short HEAD 2>/dev/null)],
+               [AC_MSG_RESULT([$GITVERSION])],
+               [GITVERSION=
+                AC_MSG_RESULT([unavailable])])
+         ])
       ])
-   fi
+   ])
 ])
